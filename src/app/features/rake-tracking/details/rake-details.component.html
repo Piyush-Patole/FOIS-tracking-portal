@@ -1,0 +1,295 @@
+<div class="details-page">
+  <!-- Breadcrumb -->
+  <nav class="fois-breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/rake-tracking" class="crumb-home" aria-label="Home">
+      <mat-icon>home</mat-icon>
+    </a>
+    <span class="crumb-sep">›</span>
+    <a routerLink="/rake-tracking">Rake Tracking</a>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-current">FNR {{ fnr() }}</span>
+  </nav>
+
+  @if (error(); as errMsg) {
+    <div class="fois-banner error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errMsg }}</span>
+      <a routerLink="/rake-tracking" class="btn-outline-hzl back-inline">Back to Dashboard</a>
+    </div>
+  }
+
+  @if (statusMessage(); as msg) {
+    <div class="fois-banner success" role="status">
+      <mat-icon>check_circle_outline</mat-icon>
+      <span>{{ msg }}</span>
+    </div>
+  }
+
+  @if (detail(); as data) {
+    <!-- Header Row -->
+    <div class="details-header">
+      <div class="title-left">
+        <mat-icon class="title-icon">train</mat-icon>
+        <h1>Individual Rake Details</h1>
+      </div>
+      <div class="header-meta">
+        <span class="fnr-meta">FNR Number : <strong>{{ data.session.fnr }}</strong></span>
+        <span class="meta-pipe">|</span>
+        <span class="status-label">
+          Status :
+          <span
+            class="status-chip"
+            [class.active-pill]="data.session.trackingStatus === 'active'"
+            [class.completed-pill]="data.session.trackingStatus === 'completed'"
+            [class.stopped-pill]="data.session.trackingStatus === 'stopped'"
+          >
+            ● {{ data.session.trackingStatus | titlecase }}
+          </span>
+        </span>
+        <span
+          class="source-pill"
+          [class.source-simulated]="data.session.isSimulated"
+          [class.source-ulip]="!data.session.isSimulated"
+        >
+          {{ data.session.sourceMode }}
+        </span>
+      </div>
+    </div>
+
+    <!-- 5 Summary Cards -->
+    <section class="summary-strip" aria-label="Rake summary">
+      <div class="summary-card">
+        <mat-icon class="sum-icon blue">location_on</mat-icon>
+        <div>
+          <span class="sum-label">Origin</span>
+          <strong class="sum-val">{{ data.session.origin || '—' }}</strong>
+        </div>
+      </div>
+      <div class="summary-card">
+        <mat-icon class="sum-icon cyan">location_on</mat-icon>
+        <div>
+          <span class="sum-label">Destination</span>
+          <strong class="sum-val">{{ data.session.destination || '—' }}</strong>
+        </div>
+      </div>
+      <div class="summary-card">
+        <mat-icon class="sum-icon navy">train</mat-icon>
+        <div>
+          <span class="sum-label">Last Reported</span>
+          <strong class="sum-val">{{ data.session.lastReportedLocation || 'Awaiting report' }}</strong>
+        </div>
+      </div>
+      <div class="summary-card">
+        <mat-icon class="sum-icon blue">calendar_today</mat-icon>
+        <div>
+          <span class="sum-label">ETA</span>
+          <strong class="sum-val">{{ data.session.eta || '—' }}</strong>
+        </div>
+      </div>
+      <div class="summary-card">
+        <mat-icon class="sum-icon cyan">sync</mat-icon>
+        <div>
+          <span class="sum-label">Last Sync</span>
+          <strong class="sum-val">{{ formatDateTime(data.session.lastSyncAt) }}</strong>
+        </div>
+      </div>
+    </section>
+
+    @if (data.session.isStale) {
+      <div class="fois-banner warning">
+        <mat-icon>warning_amber</mat-icon>
+        <span>
+          <strong>Stale Data Warning:</strong> The last poll attempt failed. Showing the last successful snapshot from {{ formatDateTime(data.session.lastSyncAt) }}.
+        </span>
+      </div>
+    }
+
+    <!-- Action Bar -->
+    <div class="actions-bar">
+      <button type="button" class="btn-outline-hzl" (click)="refreshNow()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh Now
+      </button>
+      <a [routerLink]="['/rake-tracking', data.session.fnr, 'map']" class="btn-primary-hzl map-btn">
+        <mat-icon>map</mat-icon>
+        View on Map
+      </a>
+      <button
+        type="button"
+        class="btn-danger-outline"
+        (click)="onStopTracking()"
+        [disabled]="data.session.trackingStatus !== 'active'"
+      >
+        <mat-icon>stop_circle</mat-icon>
+        Stop Tracking
+      </button>
+      <button type="button" class="btn-excel" (click)="onExport()">
+        <mat-icon>grid_on</mat-icon>
+        Export Excel
+      </button>
+    </div>
+
+    <!-- Movement Observations Section -->
+    <section class="panel-card fois-card">
+      <div class="panel-header">
+        <mat-icon>train</mat-icon>
+        <h2>Movement Observations</h2>
+        <span class="panel-count">{{ sortedObservations().length }} records</span>
+      </div>
+
+      <div class="panel-table-wrap">
+        <table class="fois-table">
+          <thead>
+            <tr>
+              <th class="sortable" (click)="toggleObsSort()">
+                Observed At {{ obsSortDir() === 'desc' ? '↓' : '↑' }}
+              </th>
+              <th>Reported Location</th>
+              <th>FOIS Status</th>
+              <th>ETA</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (sortedObservations().length === 0) {
+              <tr>
+                <td colspan="5" class="empty-row">No observations recorded yet.</td>
+              </tr>
+            } @else {
+              @for (obs of sortedObservations(); track obs.observationId) {
+                <tr>
+                  <td class="nowrap">
+                    <span class="icon-text">
+                      <mat-icon>event</mat-icon>
+                      {{ formatDateTime(obs.lastObservedAt) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="icon-text">
+                      <mat-icon>place</mat-icon>
+                      {{ obs.station || '—' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-chip" [class]="statusChipClass(obs.statusText)">
+                      {{ obs.statusText || obs.statusCode || 'Unknown' }}
+                    </span>
+                  </td>
+                  <td class="nowrap">{{ obs.eta || '—' }}</td>
+                  <td>
+                    <span
+                      class="source-pill"
+                      [class.source-simulated]="obs.isSimulated"
+                      [class.source-ulip]="!obs.isSimulated"
+                    >
+                      {{ obs.source }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Stoppage Inference Warning Banner -->
+    <div class="fois-banner warning">
+      <mat-icon>info</mat-icon>
+      <span>
+        Stoppages are inferred from <strong>{{ data.pollIntervalMinutes }}-minute</strong> FOIS snapshots; times are estimates, not verified continuous stationary intervals.
+      </span>
+    </div>
+
+    <!-- Detected Stoppages Section -->
+    <section class="panel-card fois-card">
+      <div class="panel-header">
+        <mat-icon>schedule</mat-icon>
+        <h2>Detected Stoppages</h2>
+        <span class="panel-count">{{ stoppages().length }} inferred</span>
+      </div>
+
+      <div class="panel-table-wrap">
+        <table class="fois-table">
+          <thead>
+            <tr>
+              <th>Station</th>
+              <th>First Stationary Seen</th>
+              <th>First Movement Seen</th>
+              <th>Estimated Duration</th>
+              <th>Confidence</th>
+              <th>State</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (stoppages().length === 0) {
+              <tr>
+                <td colspan="6" class="empty-row">
+                  No stoppages inferred yet from retained snapshots.
+                </td>
+              </tr>
+            } @else {
+              @for (st of stoppages(); track st.stoppageId) {
+                <tr>
+                  <td>
+                    <span class="icon-text">
+                      <mat-icon>place</mat-icon>
+                      {{ st.station }}
+                    </span>
+                  </td>
+                  <td class="nowrap">{{ formatDateTime(st.firstStationarySeenAt) }}</td>
+                  <td class="nowrap">{{ formatDateTime(st.firstMovementSeenAt) }}</td>
+                  <td><strong>{{ formatDuration(st.estimatedDurationMinutes) }}</strong></td>
+                  <td>
+                    <span class="confidence-pill" [class]="st.confidence">
+                      <mat-icon>signal_cellular_alt</mat-icon>
+                      {{ st.confidence | titlecase }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="status-chip"
+                      [class.completed-pill]="st.state === 'completed'"
+                      [class.stationary]="st.state === 'ongoing'"
+                    >
+                      {{ st.state | titlecase }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Secondary Horizontal 6-Stage Lifecycle View (per README §4.2) -->
+    <section class="fois-card lifecycle-card">
+      <button type="button" class="lifecycle-toggle" (click)="showLifecycle.set(!showLifecycle())">
+        <span>
+          <mat-icon>linear_scale</mat-icon>
+          Tracking Lifecycle Overview (Evidence-Based Stages)
+        </span>
+        <mat-icon>{{ showLifecycle() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+
+      @if (showLifecycle()) {
+        <div class="lifecycle-track">
+          @for (stage of data.lifecycleStages; track stage.key) {
+            <div class="lifecycle-step" [class]="stage.state">
+              <div class="step-dot">
+                <mat-icon>
+                  {{ stage.state === 'completed' ? 'check' : stage.state === 'current' ? 'sync' : 'radio_button_unchecked' }}
+                </mat-icon>
+              </div>
+              <span class="step-label">{{ stage.label }}</span>
+              <span class="step-sub">{{ stage.subtitle }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  } @else if (loading()) {
+    <div class="loading-box fois-card">Loading rake tracking details...</div>
+  }
+</div>

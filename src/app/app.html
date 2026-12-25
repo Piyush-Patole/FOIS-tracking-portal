@@ -1,0 +1,155 @@
+<div class="itms-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <!-- Top HZL Blue -> Green Header (matches live ITMS portal theme) -->
+  <header class="itms-topbar">
+    <div class="topbar-left">
+      <button
+        type="button"
+        class="menu-toggle-btn"
+        (click)="toggleSidebar()"
+        aria-label="Toggle navigation sidebar"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <a routerLink="/rake-tracking" class="brand-lockup">
+        <span class="brand-icon-wrap">
+          <mat-icon>train</mat-icon>
+        </span>
+        <span class="brand-wordmark">
+          <strong>ITMS</strong>
+          <small>FOIS Rake Tracking</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <span class="topbar-main-title">Integrated Transport Management System</span>
+    </div>
+
+    <div class="topbar-right">
+      <span
+        class="backend-mode-badge"
+        [class.mode-live]="api.dataMode() === 'backend-live'"
+        [class.mode-sim]="api.dataMode() !== 'backend-live'"
+        [matTooltip]="api.dataMode() === 'backend-live'
+          ? 'Connected to FastAPI tracking engine (localhost:8000)'
+          : 'FastAPI engine offline — showing clearly labeled local SIMULATED demo data'"
+      >
+        <span class="mode-dot"></span>
+        {{ api.dataMode() === 'backend-live' ? 'LIVE ENGINE' : 'SIMULATED DEMO' }}
+      </span>
+
+      <button
+        type="button"
+        class="topbar-icon-btn"
+        aria-label="Help"
+        matTooltip="FOIS POC Help & Integration Info"
+      >
+        <mat-icon>help</mat-icon>
+      </button>
+
+      <div class="user-profile">
+        <div class="avatar-circle">
+          <mat-icon>person</mat-icon>
+        </div>
+        <div class="user-meta">
+          <span class="user-name">Piyush Patole (Admin)</span>
+          <span class="user-role">ITMS | Rake Tracking</span>
+        </div>
+        <mat-icon class="user-caret">expand_more</mat-icon>
+      </div>
+    </div>
+  </header>
+
+  <div class="itms-body">
+    <!-- Left HZL Blue Navigation Sidebar -->
+    <aside class="itms-sidebar" aria-label="Primary navigation">
+      <nav class="sidebar-nav">
+        <a
+          routerLink="/rake-tracking"
+          routerLinkActive="active-green"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-item"
+        >
+          <mat-icon>home</mat-icon>
+          <span class="nav-label">Home</span>
+        </a>
+
+        <div class="nav-group">
+          <button
+            type="button"
+            class="nav-item nav-group-header"
+            [class.active-green]="isRouteActive('/rake-tracking')"
+            (click)="toggleRakeMenu()"
+          >
+            <mat-icon>train</mat-icon>
+            <span class="nav-label">Rake Tracking</span>
+            <mat-icon class="chevron">{{ rakeMenuExpanded() ? 'expand_less' : 'chevron_right' }}</mat-icon>
+          </button>
+
+          @if (rakeMenuExpanded() && !sidebarCollapsed()) {
+            <div class="nav-subitems">
+              <a
+                routerLink="/rake-tracking"
+                routerLinkActive="sub-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="nav-subitem"
+              >
+                <mat-icon>view_list</mat-icon>
+                <span>Tracking Dashboard</span>
+              </a>
+              <a
+                routerLink="/rake-tracking/26121801986"
+                routerLinkActive="sub-active"
+                class="nav-subitem"
+              >
+                <mat-icon>timeline</mat-icon>
+                <span>Sample Rake Details</span>
+              </a>
+              <a
+                routerLink="/rake-tracking/26121801986/map"
+                routerLinkActive="sub-active"
+                class="nav-subitem"
+              >
+                <mat-icon>location_on</mat-icon>
+                <span>Rake Map View</span>
+              </a>
+              <a
+                routerLink="/rake-tracking/configuration"
+                routerLinkActive="sub-active"
+                class="nav-subitem"
+              >
+                <mat-icon>settings</mat-icon>
+                <span>Configuration &amp; Ops</span>
+              </a>
+            </div>
+          }
+        </div>
+
+        <a
+          routerLink="/rake-tracking/configuration"
+          routerLinkActive="active-green"
+          class="nav-item"
+          matTooltip="Administration & Operations"
+        >
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span class="nav-label">Administration</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-tag" matTooltip="FOIS/01 Snapshot POC — No continuous live GPS">
+          <mat-icon>widgets</mat-icon>
+          @if (!sidebarCollapsed()) {
+            <span>FOIS/01 Snapshot POC</span>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Routed Content -->
+    <main class="itms-main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

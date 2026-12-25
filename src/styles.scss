@@ -1,0 +1,1299 @@
+@use '@angular/material' as mat;
+@import 'material-design-icons-iconfont/dist/material-design-icons.css';
+
+/* Apply Material theme (Angular 17+ way) */
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: 'Open Sans',
+        brand-family: 'Open Sans',
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+}
+
+/* HZL Design Tokens */
+:root {
+  --hzl-primary: #0063a7;
+  --hzl-secondary: #73bf44;
+  --hzl-white: #ffffff;
+  --hzl-border: #0000001f;
+  --hzl-text: #000;
+  --hzl-radius: 4px;
+  --hzl-font: 'Open Sans', sans-serif;
+}
+
+/* Global layout reset */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--hzl-font);
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+a {
+}
+
+/* Utility */
+.full-width {
+  width: 100%;
+}
+
+// img {
+// //  opacity: 0;
+// //  transition: opacity 0.8s ease;
+// }
+
+img.loaded {
+  opacity: 1;
+}
+
+.btn-proceed {
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 24px;
+  border: none;
+  background: linear-gradient(90deg, #1b6fb8, #73bf44);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Open Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.18s;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  .btn-arrow {
+    font-size: 16px;
+    font-weight: 700;
+  }
+}
+
+input {
+  width: 100%;
+  // height: 52px;
+  // border: 1.5px solid #c8c8c8;
+  border-radius: 6px;
+  padding: 0 16px;
+  font-size: 15px;
+  color: #222;
+  font-family: 'Open Sans', sans-serif;
+  box-sizing: border-box;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.2s;
+
+  &::placeholder {
+    color: #aaa;
+  }
+
+  &:focus {
+    border-color: #1b6fb8;
+  }
+
+  &.input-error {
+    border-color: #d32f2f;
+  }
+
+  &.filled {
+    background: #f5f8fc;
+    color: #333;
+    cursor: default;
+    border-color: #1b6fb8;
+  }
+}
+
+.mat-form-field {
+  margin-bottom: 13px;
+}
+
+.mat-mdc-form-field-hint-wrapper,
+.mat-mdc-form-field-error-wrapper {
+  padding: 0 0px !important;
+  //margin-top: -3px;
+}
+
+.mat-mdc-form-field-error {
+  display: block;
+  font-size: 12px;
+  margin-top: -5px;
+}
+
+// Clear / Reset button (secondary style)
+.modal-btn-clear,
+.modal-btn-back {
+  height: 40px;
+  padding: 0 28px;
+  border-radius: 24px;
+  border: 1.5px solid #1b6fb8;
+  background: #e8f1fb;
+  color: #1b6fb8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Open Sans', sans-serif;
+  transition:
+    background 0.18s,
+    color 0.18s;
+
+  &:hover {
+    background: #d0e5f7;
+  }
+}
+
+a {
+  text-decoration: none;
+
+  color: #0463a7;
+}
+
+a:hover {
+  color: #73bf43;
+}
+
+//////snackbar styling for messages
+
+.hzl-snackbar-panel {
+  .mdc-snackbar__surface,
+  .mat-mdc-snackbar-surface {
+    padding: 0 !important;
+    min-width: unset !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    margin-top: 60px !important;
+  }
+}
+
+.hzl-snackbar--error .hzl-snackbar__msg {
+  font-weight: 700 !important;
+  color: rgb(181, 48, 48) !important;
+}
+
+.light-snackbar {
+  background: #ffffff;
+  color: #292a1d;
+}
+
+.success-snackbar {
+  .mat-mdc-simple-snack-bar {
+    color: white !important;
+
+    background-color: #86d92ce0 !important;
+    border-color: #86d92ce0 !important;
+    margin-top: 60px !important;
+  }
+
+  .mat-mdc-snackbar-surface {
+    box-shadow: none !important;
+    background-color: unset !important;
+  }
+
+  .mdc-button__label {
+    color: white;
+  }
+}
+
+.error-snackbar {
+  color: #ffffff !important;
+  background-color: #e66868 !important;
+  border-color: #ca4b4b !important;
+  margin-top: 60px !important;
+
+  .mat-mdc-snackbar-surface {
+    box-shadow: none !important;
+    background-color: unset !important;
+  }
+
+  .mdc-button__label {
+    color: white;
+  }
+}
+
+.warning-snackbar {
+  color: #ffffff !important;
+  background-color: #ff9800 !important;
+  border-color: #ff9800 !important;
+  margin-top: 60px !important;
+
+  .mat-mdc-snackbar-surface {
+    box-shadow: none !important;
+    background-color: unset !important;
+  }
+
+  .mdc-button__label {
+    color: white;
+  }
+}
+
+.info-snackbar {
+  color: #ffffff !important;
+  background-color: #2196f3 !important;
+  border-color: #2196f3 !important;
+  margin-top: 60px !important;
+
+  .mat-mdc-snackbar-surface {
+    box-shadow: none !important;
+    background-color: unset !important;
+  }
+
+  .mdc-button__label {
+    color: white;
+  }
+}
+
+/* ✅ FULL PAGE BLUR BACKDROP */
+.custom-backdrop {
+  backdrop-filter: blur(2px);
+  /* ✅ real blur */
+  -webkit-backdrop-filter: blur(6px);
+
+  background: rgb(255 255 255 / 50%);
+  /* ✅ slight dim */
+
+  /* ensure it covers everything nicely */
+}
+
+.blur-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: transparent;
+
+  &.cdk-overlay-backdrop-showing {
+    opacity: 1;
+    background-color: rgba(100, 100, 100, 40%);
+  }
+}
+
+/* ✅ Optional: better dialog look */
+.custom-dialog .mat-mdc-dialog-container {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.custom-dialog-container .mat-mdc-dialog-container {
+  width: 900px !important;
+  /* ✅ FORCE WIDTH */
+  max-width: 95vw !important;
+
+  padding: 0 !important;
+  /* ✅ remove unwanted spacing */
+  overflow: visible !important;
+  /* ✅ PREVENT CLIPPING */
+  background: transparent !important;
+  border-radius: 20px;
+  /* ✅ clean rounding */
+}
+
+.custom-dialog-container .mat-mdc-dialog-surface {
+  background: none !important;
+}
+
+.custom-dialog-container .mat-stepper-horizontal {
+  background: none !important;
+}
+
+.role-dropdown-panel {
+  background: #ffffff !important;
+
+  border-radius: 0 !important;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+
+  padding: 0 !important;
+}
+
+.role-dropdown-panel .mat-mdc-option.mdc-list-item--selected {
+  background: #ffffff !important;
+}
+
+/* selected text same as normal text */
+
+.role-dropdown-panel .mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text {
+  color: #252525 !important;
+}
+
+/* option */
+
+.role-dropdown-panel .mat-mdc-option {
+  min-height: 52px !important;
+
+  color: #252525 !important;
+
+  font-size: 16px !important;
+
+  font-weight: 400 !important;
+
+  background: #ffffff !important;
+
+  padding-left: 16px !important;
+}
+
+/* hover */
+
+.role-dropdown-panel .mat-mdc-option:hover {
+  background: #fafafa !important;
+}
+
+/* active */
+
+.role-dropdown-panel .mat-mdc-option:focus {
+  background: #fafafa !important;
+}
+
+/* remove ripple */
+
+.role-dropdown-panel .mat-mdc-option-ripple {
+  display: none !important;
+}
+
+/* ensure checkbox shown for multi-select role dropdowns */
+.role-dropdown-panel .mat-pseudo-checkbox {
+  display: inline-block !important;
+}
+
+.custom-dialog-container .mat-mdc-dialog-surface {
+  overflow: hidden !important;
+}
+
+.custom-dialog-container .mat-mdc-dialog-content {
+  overflow: hidden !important;
+}
+
+.cdk-overlay-pane {
+  max-width: unset !important;
+}
+
+// Commented out this part beacuse existing styles are getting failed
+
+// config for mat from field input
+// .mat-mdc-form-field{
+//   height: 48px;
+//   border-radius: 10px !important;
+//   font-size: 14px !important;
+// }
+// .mat-mdc-text-field-wrapper{
+//   height: 48px !important;
+// }
+
+// .mat-mdc-select-min-line{
+//   font-size: 14px !important;
+// }
+// .mat-mdc-select-panel{
+//   background-color: white !important;
+// }
+// // mat-mdc-option mdc-list-item mdc-list-item--selected mat-mdc-option-active
+
+// @include mat.form-field-density(-4);
+// //...............................
+/* Ensure role dropdowns open below (override header global offset) */
+.cdk-overlay-popover .role-dropdown-panel {
+  margin-top: 0 !important;
+}
+
+/* More specific: ensure role select panel opens below the trigger */
+.cdk-overlay-pane .mat-mdc-select-panel.role-dropdown-panel {
+  margin-top: 0 !important;
+  transform: translateY(0) !important;
+}
+
+//for disable field
+.disabled-field,
+.mat-form-field-disabled {
+  pointer-events: none;
+
+  .mat-mdc-text-field-wrapper {
+    background-color: #0000000a;
+  }
+
+  .mat-mdc-input-element,
+  .mat-mdc-select-value-text,
+  textarea.mat-mdc-input-element {
+    background-color: transparent !important;
+    color: #1a1a1a !important;
+    -webkit-text-fill-color: #1a1a1a !important;
+  }
+
+  .mdc-text-field--disabled .mdc-floating-label,
+  .mat-mdc-form-field-label {
+    color: #00000099 !important;
+  }
+}
+
+///disbale btn
+.disabled-btn {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.disabled-field .mat-mdc-form-field-flex {
+  background-color: #f5f5f5;
+}
+
+// styling for input field of registration forms
+.mat-mdc-form-field:not(.hzl-field-skip):not(.mat-mdc-paginator-page-size-select) {
+  width: 100%;
+  font-size: 14px;
+
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 10px;
+
+  /* Near-square corners */
+  .mat-mdc-text-field-wrapper {
+    border-radius: var(--hzl-radius) !important;
+  }
+
+  .mdc-notched-outline__leading {
+    border-radius: var(--hzl-radius) 0 0 var(--hzl-radius) !important;
+  }
+
+  .mdc-notched-outline__trailing {
+    border-radius: 0 var(--hzl-radius) var(--hzl-radius) 0 !important;
+  }
+
+  /* Resting outline. The :not() guards leave the focused and invalid states
+     to Material — without them the !important would flatten both, costing a
+     focused field its highlight and a failed validation its red border. */
+  .mdc-text-field:not(.mdc-text-field--focused):not(.mdc-text-field--invalid) {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--hzl-border) !important;
+    }
+  }
+
+  .mat-mdc-select-value,
+  .mat-mdc-select-value-text {
+    font-size: 14px;
+  }
+}
+
+.export-to-excel-icon {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Option panel for a <mat-select> inside a .hzl-field */
+.hzl-field-panel .mat-mdc-option {
+  min-height: 40px;
+
+  .mdc-list-item__primary-text {
+    font-size: 14px;
+  }
+}
+
+.cookie-dialog-container .mat-mdc-dialog-container {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.cookie-dialog-container .mdc-dialog__surface {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18) !important;
+}
+
+// styling for search and reset search button
+
+.hzl-search-btn,
+.hzl-reset-search-btn {
+  height: 36px;
+  padding: 0 17px;
+  border-radius: 20px;
+  font: normal normal 600 14px/16px Open Sans;
+  letter-spacing: 0px;
+  color: #ffffff;
+  text-transform: capitalize;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  img,
+  mat-icon {
+    width: 12px;
+    height: 12px;
+    font-size: 16px;
+    line-height: 16px;
+  }
+}
+
+.hzl-search-btn {
+  border: none;
+  background: transparent linear-gradient(100deg, #0063a7 63%, #73bf44 100%) 0% 0% no-repeat
+    padding-box;
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+
+  img {
+    filter: brightness(0) invert(1);
+  }
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.hzl-reset-search-btn {
+  background: #dbeffc 0% 0% no-repeat padding-box !important;
+  border: 1px solid #0063a766;
+  border-radius: 18px;
+  font: normal normal 600 14px/14px Open Sans;
+  letter-spacing: 0px;
+  color: #0063a7;
+  gap: 4px;
+  text-transform: capitalize;
+  opacity: 1;
+
+  mat-icon {
+    width: 21px;
+    height: 21px;
+    font-size: 21px;
+    line-height: 21px;
+    margin-left: -4px;
+  }
+
+  &:hover {
+    background: #d0e5f7;
+  }
+}
+
+//approve user css
+app-approve-by-manager {
+  .menuToggle {
+    display: none !important;
+  }
+  .topbar .left {
+    padding-left: 15px;
+  }
+}
+.hzl-popup-panel .mat-mdc-dialog-surface {
+  overflow: hidden;
+  border-radius: 16px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.driver-details-dialog-panel {
+  .mat-mdc-dialog-container {
+    padding: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+}
+
+.lp-details-dialog-panel,
+.view-trip-dialog-panel {
+  width: 1060px !important;
+  max-width: 95vw !important;
+
+  .mat-mdc-dialog-container {
+    width: 1060px !important;
+    max-width: 95vw !important;
+    padding: 0;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .mat-mdc-dialog-surface {
+    padding: 0 !important;
+    border-radius: 14px !important;
+    background-color: #ffffff !important;
+    overflow: hidden !important;
+  }
+}
+
+/* ── Add Trip Plan confirmation dialog ────────────── */
+.addTripConfirmPanel,
+.allocateTripConfirmPanel {
+  .mat-mdc-dialog-container {
+    max-width: 95vw !important;
+    padding: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 100, 180, 0.18);
+  }
+
+  .mat-mdc-dialog-surface {
+    padding: 0 !important;
+    border-radius: 18px !important;
+    background-color: #ffffff !important;
+    overflow: hidden !important;
+  }
+}
+
+/* ── Manage Trip Dialogs (Edit & Cancel) ────────────── */
+.editTripDialogPanel,
+.cancelTripDialogPanel {
+  .mat-mdc-dialog-container {
+    padding: 0 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16) !important;
+    font-family: 'Open Sans', sans-serif !important;
+  }
+
+  .mat-mdc-dialog-surface {
+    padding: 0 !important;
+    border-radius: 14px !important;
+    background-color: #ffffff !important;
+    overflow: hidden !important;
+    font-family: 'Open Sans', sans-serif !important;
+  }
+}
+
+.cancelSelectPanel {
+  background-color: #ffffff !important;
+  border-radius: 6px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  font-family: 'Open Sans', sans-serif !important;
+
+  .mat-mdc-option {
+    font-family: 'Open Sans', sans-serif !important;
+    font-size: 13.5px !important;
+    color: #1e293b !important;
+    min-height: 40px !important;
+
+    &:hover:not(.mdc-list-item--disabled) {
+      background-color: #f1f7fc !important;
+    }
+
+    &.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+      background-color: #e3eff9 !important;
+      color: #0063a7 !important;
+      font-weight: 600 !important;
+    }
+
+    .mdc-list-item__primary-text {
+      font-family: 'Open Sans', sans-serif !important;
+    }
+  }
+}
+
+.searchVehiclePanel,
+.searchDriverPanel {
+  .mat-mdc-dialog-container {
+    padding: 0 !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22) !important;
+    font-family: 'Open Sans', sans-serif !important;
+  }
+
+  .mat-mdc-dialog-surface {
+    padding: 0 !important;
+    border-radius: 16px !important;
+    background-color: #ffffff !important;
+    overflow: hidden !important;
+    font-family: 'Open Sans', sans-serif !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22) !important;
+  }
+}
+
+.allowslip-actions-menu-panel.mat-mdc-menu-panel {
+  min-width: 205px !important;
+  max-width: 230px !important;
+  overflow: hidden !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e1e5ea !important;
+  border-radius: 5px !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18) !important;
+}
+
+.allowslip-actions-menu-panel {
+  --mat-menu-container-color: #ffffff;
+  --mat-menu-item-label-text-color: #151515;
+  --mat-menu-item-hover-state-layer-color: #f5f7f9;
+  --mat-menu-item-focus-state-layer-color: #f5f7f9;
+
+  background-color: #ffffff !important;
+
+  .mat-mdc-menu-content {
+    padding: 6px 0 !important;
+    background-color: #ffffff !important;
+  }
+
+  .mat-mdc-menu-item,
+  .allowslipMenuItem {
+    min-height: 46px !important;
+    height: 46px !important;
+    padding: 0 13px !important;
+    color: #151515 !important;
+    background-color: #ffffff !important;
+    font-family: 'Open Sans', sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+
+    .mat-mdc-menu-item-text {
+      display: flex !important;
+      align-items: center !important;
+      width: 100%;
+      color: #151515 !important;
+    }
+
+    span {
+      color: #151515 !important;
+      font-family: 'Open Sans', sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 400 !important;
+      white-space: nowrap;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: #f5f7f9 !important;
+    }
+  }
+
+  .menuActionIcon {
+    display: block;
+    width: 21px;
+    height: 21px;
+    margin-right: 11px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+}
+.update-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: #e65100;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+
+  mat-icon {
+    color: #f57c00;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   FOIS Rake Tracking — ITMS Shell & Shared Design Extensions
+   Extends HZL tokens defined above without modifying base rules.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --itms-navy: #0b2d5b;
+  --itms-navy-dark: #071f40;
+  --itms-navy-hover: #143d75;
+  --itms-turquoise: #00b8c8;
+  --itms-turquoise-bg: #0097a7;
+  --itms-page-bg: #f3f6fa;
+  --itms-card-bg: #ffffff;
+  --itms-card-border: #dce4ee;
+  --itms-text-main: #0f2942;
+  --itms-text-muted: #5a6f87;
+  --itms-link: #0063a7;
+  --itms-warning-bg: #fff6db;
+  --itms-warning-border: #f0cf65;
+  --itms-warning-text: #7a5400;
+  --itms-danger-bg: #fdecec;
+  --itms-danger-border: #f5b7b7;
+  --itms-danger-text: #b42318;
+  --itms-success-bg: #e7f6e9;
+  --itms-success-border: #b6e2bc;
+  --itms-success-text: #1c7430;
+  --itms-info-bg: #e6f2fc;
+  --itms-info-border: #b8d9f4;
+  --itms-info-text: #005596;
+  --itms-purple-bg: #f1ecfd;
+  --itms-cyan-bg: #e4f8fb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--itms-page-bg);
+  color: var(--itms-text-main);
+  font-family: var(--hzl-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Focus visibility for keyboard accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--itms-turquoise);
+  outline-offset: 2px;
+}
+
+/* Shared FOIS Card Surface */
+.fois-card {
+  background: var(--itms-card-bg);
+  border: 1px solid var(--itms-card-border);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(11, 45, 91, 0.05);
+}
+
+/* Breadcrumbs */
+.fois-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--itms-text-muted);
+  margin-bottom: 10px;
+
+  a {
+    color: var(--hzl-primary);
+    font-weight: 500;
+    &:hover {
+      color: var(--hzl-secondary);
+      text-decoration: underline;
+    }
+  }
+
+  .crumb-sep {
+    color: #9aaabb;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .crumb-current {
+    color: var(--itms-navy);
+    font-weight: 600;
+  }
+
+  .crumb-home {
+    display: inline-flex;
+    align-items: center;
+    color: var(--itms-navy);
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+/* Source Provenance Badges (Source Honesty - BR-12) */
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.source-simulated {
+    background: #fff3e0;
+    color: #b45309;
+    border: 1px solid #fdba74;
+  }
+
+  &.source-ulip {
+    background: #e7f6e9;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  &.source-portal {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+  }
+
+  &.source-cached {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+}
+
+/* Notice / Warning Banners */
+.fois-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  &.info {
+    background: var(--itms-info-bg);
+    border: 1px solid var(--itms-info-border);
+    color: var(--itms-navy);
+    mat-icon {
+      color: var(--hzl-primary);
+    }
+  }
+
+  &.warning {
+    background: var(--itms-warning-bg);
+    border: 1px solid var(--itms-warning-border);
+    color: #e65100;
+    mat-icon {
+      color: #f57c00;
+    }
+  }
+
+  &.error {
+    background: var(--itms-danger-bg);
+    border: 1px solid var(--itms-danger-border);
+    color: var(--itms-danger-text);
+    mat-icon {
+      color: var(--itms-danger-text);
+    }
+  }
+
+  &.success {
+    background: var(--itms-success-bg);
+    border: 1px solid var(--itms-success-border);
+    color: var(--itms-success-text);
+    mat-icon {
+      color: #1c7430;
+    }
+  }
+}
+
+/* FOIS Status Badges */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+
+  &.departed,
+  &.enroute {
+    background: #d8ebfd;
+    color: #0b4f8c;
+  }
+
+  &.reached {
+    background: #c7f0c9;
+    color: #17662a;
+  }
+
+  &.stationary {
+    background: #fef0c7;
+    color: #935400;
+  }
+
+  &.pending {
+    background: #eef2f6;
+    color: #475569;
+  }
+
+  &.active-pill {
+    background: #dcf5d9;
+    color: #1d6f27;
+    border-radius: 999px;
+    padding: 3px 12px;
+  }
+
+  &.completed-pill {
+    background: #e5e9ef;
+    color: #3f4f61;
+    border-radius: 999px;
+    padding: 3px 12px;
+  }
+
+  &.stopped-pill {
+    background: #fde8e8;
+    color: #b42318;
+    border-radius: 999px;
+    padding: 3px 12px;
+  }
+
+  &.stale-pill {
+    background: #fff1db;
+    color: #9a5200;
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+}
+
+/* Leaflet Marker Override */
+.fois-custom-pin {
+  background: transparent;
+  border: none;
+}
+
+.fois-map-popup .leaflet-popup-content-wrapper {
+  background: #0b2d5b !important;
+  color: #ffffff !important;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(11, 45, 91, 0.35);
+}
+
+.fois-map-popup .leaflet-popup-content {
+  margin: 8px 12px;
+  font-family: var(--hzl-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff !important;
+}
+
+.fois-map-popup .leaflet-popup-tip {
+  background: #0b2d5b !important;
+}
+
+/* Shared Table Styling */
+.fois-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--itms-card-border);
+  background: #ffffff;
+}
+
+.fois-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead th {
+    background: var(--itms-navy);
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 9px;
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: 0.15px;
+  }
+
+  thead th.sortable {
+    cursor: pointer;
+    user-select: none;
+    &:hover {
+      background: var(--itms-navy-hover);
+    }
+  }
+
+  tbody td {
+    padding: 9px 9px;
+    border-bottom: 1px solid #edf1f6;
+    color: var(--itms-text-main);
+    vertical-align: middle;
+    font-size: 12.5px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: #f6f9fd;
+  }
+}
+
+/* Primary HZL Button — aligns with .hzl-search-btn / .btn-proceed in styles.scss */
+.btn-primary-hzl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: none;
+  background: transparent linear-gradient(100deg, var(--hzl-primary) 63%, var(--hzl-secondary) 100%) 0% 0% no-repeat padding-box;
+  color: var(--hzl-white);
+  font-family: var(--hzl-font);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: opacity 0.18s;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Secondary / Outline HZL Button — aligns with .hzl-reset-search-btn in styles.scss */
+.btn-outline-hzl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: 1px solid #0063a766;
+  background: #dbeffc;
+  color: var(--hzl-primary);
+  font-family: var(--hzl-font);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s, border-color 0.18s;
+
+  mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background: #d0e5f7;
+    border-color: var(--hzl-primary);
+    color: var(--hzl-primary);
+  }
+}
+
+.btn-excel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 1px solid #2e7d32;
+  background: #ffffff;
+  color: #1b5e20;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    color: #2e7d32;
+  }
+
+  &:hover:not(:disabled) {
+    background: #eaf6eb;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 1px solid #e06c6c;
+  background: #fff5f5;
+  color: #c62828;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover:not(:disabled) {
+    background: #fde2e2;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* Pulsing Last-Reported Pin on Map View */
+.fois-pulse-pin {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  background: #0063a7;
+  transform: rotate(-45deg);
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 12px rgba(0, 99, 167, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fois-pulse-pin::after {
+  content: '';
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #0063a7;
+  opacity: 0.45;
+  animation: fois-pin-pulse 2s ease-out infinite;
+}
+
+.fois-pin-inner {
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-radius: 50%;
+  transform: rotate(45deg);
+}
+
+@keyframes fois-pin-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}

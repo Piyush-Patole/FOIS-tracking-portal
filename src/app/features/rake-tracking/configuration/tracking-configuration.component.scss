@@ -1,0 +1,404 @@
+.config-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.title-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .title-icon {
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+    color: var(--itms-navy);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--itms-navy);
+  }
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  background: #e7f1fc;
+  border: 1px solid #b5d2f2;
+  color: var(--hzl-primary);
+  font-size: 13px;
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Top Grid */
+.config-top-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.config-card,
+.health-card {
+  padding: 18px 20px;
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  mat-icon {
+    font-size: 23px;
+    width: 23px;
+    height: 23px;
+    color: var(--itms-navy);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--itms-navy);
+  }
+
+  .heading-source {
+    margin-left: auto;
+  }
+}
+
+/* Form */
+.config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.2fr) minmax(130px, 1fr);
+  align-items: center;
+  gap: 12px;
+
+  label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--itms-text-main);
+
+    .req {
+      color: #dc2626;
+    }
+  }
+}
+
+.input-with-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  input {
+    height: 38px;
+    border: 1px solid #bdccd9;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--itms-navy);
+  }
+
+  .info-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #5a6f87;
+    cursor: help;
+    flex-shrink: 0;
+  }
+}
+
+.meta-note {
+  font-size: 11.5px;
+  color: var(--itms-text-muted);
+  background: #f6f9fc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Aligns with .modal-btn-back / .hzl-reset-search-btn in styles.scss */
+.btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1.5px solid #1b6fb8;
+  background: #e8f1fb;
+  color: #1b6fb8;
+  font-family: var(--hzl-font);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: #d0e5f7;
+  }
+}
+
+/* Health Grid */
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.health-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+
+  &.tile-green {
+    background: #e9f8ec;
+    border-color: #c6ebd0;
+  }
+  &.tile-blue {
+    background: #e8f2fd;
+    border-color: #c9dff8;
+  }
+  &.tile-blue-soft {
+    background: #edf5fe;
+    border-color: #d2e4fa;
+  }
+  &.tile-red {
+    background: #fdeded;
+    border-color: #f6cbcb;
+  }
+}
+
+.tile-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+
+  &.green {
+    color: #1c873a;
+  }
+  &.blue {
+    color: var(--hzl-primary);
+  }
+  &.red {
+    color: #c62828;
+  }
+}
+
+.tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--itms-text-main);
+}
+
+.tile-val {
+  font-size: 19px;
+  color: var(--itms-navy);
+
+  &.green {
+    color: #1c873a;
+  }
+  &.blue {
+    color: var(--hzl-primary);
+  }
+  &.red {
+    color: #c62828;
+  }
+}
+
+.tile-sub {
+  font-size: 11px;
+  color: var(--itms-text-muted);
+  font-weight: 500;
+}
+
+.tile-check {
+  margin-left: auto;
+  color: #1c873a;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+/* Failures Table */
+.failures-card {
+  overflow: hidden;
+}
+
+.failures-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 18px;
+}
+
+.heading-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    color: var(--itms-navy);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--itms-navy);
+  }
+}
+
+.heading-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.showing-note {
+  font-size: 12.5px;
+  color: var(--itms-text-muted);
+}
+
+.refresh-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #b9cde0;
+  background: #ffffff;
+  color: var(--itms-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: #edf5fd;
+  }
+}
+
+.no-radius {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.empty-row {
+  text-align: center;
+  padding: 24px !important;
+  color: var(--itms-text-muted);
+}
+
+.cat-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.cat-timeout {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  &.cat-error {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  &.cat-default {
+    background: #e2e8f0;
+    color: #334155;
+  }
+}
+
+.retry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #e5f1fd;
+  color: var(--hzl-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .config-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .health-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

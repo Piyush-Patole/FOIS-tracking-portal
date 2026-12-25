@@ -1,0 +1,238 @@
+<div class="config-page">
+  <!-- Title Row -->
+  <div class="config-title-row">
+    <div class="title-left">
+      <mat-icon class="title-icon">train</mat-icon>
+      <h1>Rake Tracking Configuration &amp; Operations</h1>
+    </div>
+    <div class="admin-badge">
+      <mat-icon>verified_user</mat-icon>
+      Administrator access required
+    </div>
+  </div>
+
+  <!-- Breadcrumb -->
+  <nav class="fois-breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/rake-tracking" class="crumb-home" aria-label="Home">
+      <mat-icon>home</mat-icon>
+    </a>
+    <span class="crumb-sep">›</span>
+    <a routerLink="/rake-tracking">Rake Tracking</a>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-current">Configuration &amp; Operations</span>
+  </nav>
+
+  @if (feedback(); as fb) {
+    <div class="fois-banner" [class]="fb.type" role="status">
+      <mat-icon>
+        {{ fb.type === 'success' ? 'check_circle_outline' : fb.type === 'warning' ? 'warning_amber' : 'error_outline' }}
+      </mat-icon>
+      <span>{{ fb.text }}</span>
+    </div>
+  }
+
+  <!-- Top Two-Column Grid -->
+  <div class="config-top-grid">
+    <!-- Left: Tracking Configuration Form -->
+    <section class="fois-card config-card">
+      <div class="card-heading">
+        <mat-icon>settings</mat-icon>
+        <h2>Tracking Configuration</h2>
+      </div>
+
+      <form class="config-form" (ngSubmit)="onSave()">
+        <div class="form-row">
+          <label for="poll-interval-input">
+            Global Poll Interval (minutes) <span class="req">*</span>
+          </label>
+          <div class="input-with-info">
+            <input
+              id="poll-interval-input"
+              name="pollIntervalMinutes"
+              type="number"
+              min="5"
+              max="60"
+              [ngModel]="pollIntervalMinutes()"
+              (ngModelChange)="pollIntervalMinutes.set(+$event)"
+            />
+            <mat-icon
+              class="info-icon"
+              matTooltip="Default 15 min per client flow. Proposed range: 5–60 minutes."
+            >
+              info_outline
+            </mat-icon>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="max-active-input">
+            Maximum Active FNRs <span class="req">*</span>
+          </label>
+          <div class="input-with-info">
+            <input
+              id="max-active-input"
+              name="maxActiveFnrs"
+              type="number"
+              min="1"
+              max="100"
+              [ngModel]="maxActiveFnrs()"
+              (ngModelChange)="maxActiveFnrs.set(+$event)"
+            />
+            <mat-icon
+              class="info-icon"
+              matTooltip="Default 50 active FNRs. Cannot be lowered below current active count."
+            >
+              info_outline
+            </mat-icon>
+          </div>
+        </div>
+
+        @if (savedConfig(); as cfg) {
+          <div class="meta-note">
+            Proposed defaults: timeout {{ cfg.requestTimeoutSeconds }}s, retries {{ cfg.retryAttempts }}x
+            (delay {{ cfg.retryDelayMinutes }} min), stoppage threshold {{ cfg.stoppageThresholdMinutes }} min.
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary-hzl" [disabled]="saving()">
+            <mat-icon>save</mat-icon>
+            {{ saving() ? 'Saving...' : 'Save Configuration' }}
+          </button>
+          <button type="button" class="btn-cancel" (click)="onCancel()">
+            <mat-icon>close</mat-icon>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right: Operations Health -->
+    <section class="fois-card health-card">
+      <div class="card-heading">
+        <mat-icon>monitor_heart</mat-icon>
+        <h2>Operations Health</h2>
+        @if (health(); as h) {
+          <span
+            class="source-pill heading-source"
+            [class.source-simulated]="h.sourceMode === 'SIMULATED'"
+            [class.source-ulip]="h.sourceMode === 'ULIP_FOIS_01'"
+          >
+            {{ h.sourceMode }}
+          </span>
+        }
+      </div>
+
+      <div class="health-grid">
+        <div class="health-tile tile-green">
+          <mat-icon class="tile-icon green">dns</mat-icon>
+          <div class="tile-text">
+            <span class="tile-label">Scheduler Status</span>
+            <strong class="tile-val green">
+              {{ health()?.schedulerStatus ?? 'Healthy' }}
+            </strong>
+          </div>
+          <mat-icon class="tile-check">check_circle</mat-icon>
+        </div>
+
+        <div class="health-tile tile-blue">
+          <mat-icon class="tile-icon blue">train</mat-icon>
+          <div class="tile-text">
+            <span class="tile-label">Active Tracking</span>
+            <strong class="tile-val blue">
+              {{ health()?.activeCount ?? 0 }} / {{ health()?.maxActiveFnrs ?? 50 }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="health-tile tile-blue-soft">
+          <mat-icon class="tile-icon blue">power</mat-icon>
+          <div class="tile-text">
+            <span class="tile-label">FOIS API Last Success</span>
+            <strong class="tile-val">
+              {{ formatTime(health()?.lastSuccessfulSyncAt) }}
+              <span class="tile-sub">(Today)</span>
+            </strong>
+          </div>
+        </div>
+
+        <div class="health-tile tile-red">
+          <mat-icon class="tile-icon red">warning</mat-icon>
+          <div class="tile-text">
+            <span class="tile-label">Recent Failures</span>
+            <strong class="tile-val red">
+              {{ health()?.failuresLast24Hours ?? 0 }}
+              <span class="tile-sub">(Last 24 Hours)</span>
+            </strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Recent API Failures Section -->
+  <section class="fois-card failures-card">
+    <div class="failures-header">
+      <div class="heading-left">
+        <mat-icon>receipt_long</mat-icon>
+        <h2>Recent API Failures</h2>
+      </div>
+      <div class="heading-right">
+        <span class="showing-note">Showing last {{ failures().length }} records</span>
+        <button
+          type="button"
+          class="refresh-btn"
+          (click)="loadAll()"
+          [disabled]="refreshing()"
+          aria-label="Refresh failures log"
+        >
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="fois-table-wrapper no-radius">
+      <table class="fois-table">
+        <thead>
+          <tr>
+            <th>Sr. No.</th>
+            <th>FNR Number</th>
+            <th>Failure Time</th>
+            <th>Error Category</th>
+            <th>Error Details</th>
+            <th>Next Retry</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (failures().length === 0) {
+            <tr>
+              <td colspan="7" class="empty-row">No API failures logged in the last 24 hours.</td>
+            </tr>
+          } @else {
+            @for (f of failures(); track f.failureId; let idx = $index) {
+              <tr>
+                <td>{{ idx + 1 }}</td>
+                <td><strong>{{ f.fnr || 'Global' }}</strong></td>
+                <td class="nowrap">{{ formatDateTime(f.occurredAt) }}</td>
+                <td>
+                  <span class="cat-badge" [class]="categoryClass(f.category)">
+                    {{ f.category }}
+                  </span>
+                </td>
+                <td>{{ f.safeMessage }}</td>
+                <td class="nowrap">{{ formatDateTime(f.nextRetryAt) }}</td>
+                <td>
+                  <span class="retry-pill">
+                    <mat-icon>autorenew</mat-icon>
+                    {{ f.state }}
+                  </span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

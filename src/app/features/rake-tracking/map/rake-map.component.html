@@ -1,0 +1,183 @@
+<div class="map-page">
+  <!-- Header -->
+  <div class="map-title-row">
+    <div class="title-left">
+      <mat-icon class="title-icon">location_on</mat-icon>
+      <h1>Rake Location - View on Map</h1>
+    </div>
+    @if (session(); as s) {
+      <span
+        class="source-pill"
+        [class.source-simulated]="s.isSimulated"
+        [class.source-ulip]="!s.isSimulated"
+      >
+        {{ s.sourceMode }}
+      </span>
+    }
+  </div>
+
+  <!-- Breadcrumb -->
+  <nav class="fois-breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/rake-tracking" class="crumb-home" aria-label="Home">
+      <mat-icon>home</mat-icon>
+    </a>
+    <span class="crumb-sep">›</span>
+    <a routerLink="/rake-tracking">Rake Tracking</a>
+    <span class="crumb-sep">›</span>
+    <a [routerLink]="['/rake-tracking', fnr()]">FNR {{ fnr() }}</a>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-current">View on Map</span>
+  </nav>
+
+  @if (error(); as errMsg) {
+    <div class="fois-banner error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errMsg }}</span>
+    </div>
+  }
+
+  <div class="map-workspace">
+    <!-- Map Canvas Column -->
+    <div class="map-panel fois-card" #mapShell>
+      @if (hasValidCoordinates()) {
+        <div class="map-toggle-controls">
+          <button
+            type="button"
+            [class.active]="mapMode() === 'street'"
+            (click)="setMapMode('street')"
+          >
+            Map
+          </button>
+          <button
+            type="button"
+            [class.active]="mapMode() === 'satellite'"
+            (click)="setMapMode('satellite')"
+          >
+            Satellite
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="map-fullscreen-btn"
+          (click)="toggleFullscreen()"
+          [attr.aria-label]="isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'"
+        >
+          <mat-icon>{{ isFullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+        </button>
+
+        <div class="map-zoom-controls">
+          <button type="button" (click)="zoomIn()" aria-label="Zoom in">
+            <mat-icon>add</mat-icon>
+          </button>
+          <button type="button" (click)="zoomOut()" aria-label="Zoom out">
+            <mat-icon>remove</mat-icon>
+          </button>
+          <button type="button" (click)="recenter()" aria-label="Recenter on marker">
+            <mat-icon>my_location</mat-icon>
+          </button>
+        </div>
+
+        <div class="map-route-legend" aria-label="Route legend">
+          <span class="legend-item">
+            <span class="legend-line covered"></span>
+            Covered route
+          </span>
+          <span class="legend-item">
+            <span class="legend-line upcoming"></span>
+            Upcoming route
+          </span>
+        </div>
+
+        <div #mapContainer class="leaflet-canvas" aria-label="Last reported FOIS coordinate map"></div>
+      } @else {
+        <div class="no-location-state">
+          <mat-icon>location_off</mat-icon>
+          <h2>No Coordinates Available</h2>
+          <p>
+            FOIS has not reported valid latitude (<code>lttd</code>) and longitude
+            (<code>lgtd</code>) coordinates for FNR <strong>{{ fnr() }}</strong>. No guessed
+            marker is displayed.
+          </p>
+          <a [routerLink]="['/rake-tracking', fnr()]" class="btn-primary-hzl">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Details
+          </a>
+        </div>
+      }
+    </div>
+
+    <!-- Right FNR Details Panel -->
+    <aside class="fnr-side-panel fois-card">
+      <div class="side-header">
+        <mat-icon>train</mat-icon>
+        <h2>FNR Details</h2>
+      </div>
+
+      @if (session(); as s) {
+        <dl class="detail-list">
+          <div class="detail-row">
+            <dt><mat-icon>tag</mat-icon> FNR Number</dt>
+            <dd><strong>{{ s.fnr }}</strong></dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>location_on</mat-icon> Origin</dt>
+            <dd>{{ s.origin || '—' }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>flag</mat-icon> Destination</dt>
+            <dd>{{ s.destination || '—' }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>place</mat-icon> Last Reported Location</dt>
+            <dd>{{ s.lastReportedLocation || 'Awaiting report' }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>show_chart</mat-icon> Current Status</dt>
+            <dd>
+              <span class="status-chip departed">{{ s.statusText || 'PENDING' }}</span>
+            </dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>schedule</mat-icon> Last Synchronization</dt>
+            <dd>{{ formatTime(s.lastSyncAt) }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>my_location</mat-icon> Coordinates</dt>
+            <dd>
+              @if (hasValidCoordinates()) {
+                <span class="coord-ok">
+                  <mat-icon>check_circle</mat-icon>
+                  Available
+                </span>
+                <div class="coord-sub">
+                  {{ s.latitude?.toFixed(4) }}, {{ s.longitude?.toFixed(4) }}
+                </div>
+              } @else {
+                <span class="coord-missing">Unavailable</span>
+              }
+            </dd>
+          </div>
+          <div class="detail-row">
+            <dt><mat-icon>storage</mat-icon> Data Source</dt>
+            <dd><strong>{{ s.sourceMode === 'ULIP_FOIS_01' ? 'FOIS/01' : s.sourceMode }}</strong></dd>
+          </div>
+        </dl>
+
+        <div class="side-notice-wrap">
+          <div class="fois-banner warning">
+            <mat-icon>info</mat-icon>
+            <span>Last reported coordinate only, not live GPS.</span>
+          </div>
+
+          <a [routerLink]="['/rake-tracking', s.fnr]" class="btn-primary-hzl back-btn">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Details
+          </a>
+        </div>
+      } @else if (loading()) {
+        <div class="side-loading">Loading FNR location details...</div>
+      }
+    </aside>
+  </div>
+</div>

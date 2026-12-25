@@ -1,0 +1,330 @@
+<div class="dashboard-page">
+  <!-- Breadcrumb -->
+  <nav class="fois-breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/rake-tracking" class="crumb-home" aria-label="Home">
+      <mat-icon>home</mat-icon>
+    </a>
+    <span class="crumb-sep">›</span>
+    <a routerLink="/rake-tracking">Rake Tracking</a>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-current">Rake Tracking Management</span>
+  </nav>
+
+  <!-- Page Title -->
+  <div class="page-heading-row">
+    <div class="page-heading">
+      <mat-icon class="title-icon">train</mat-icon>
+      <h1>Rake Tracking Management</h1>
+    </div>
+    <span
+      class="source-pill"
+      [class.source-simulated]="(summary()?.sourceMode ?? 'SIMULATED') === 'SIMULATED'"
+      [class.source-ulip]="summary()?.sourceMode === 'ULIP_FOIS_01'"
+    >
+      {{ summary()?.sourceMode === 'ULIP_FOIS_01' ? 'LIVE ULIP FOIS/01' : 'SIMULATED DATA' }}
+    </span>
+  </div>
+
+  <!-- Start Tracking Card -->
+  <section class="start-tracking-card fois-card" aria-label="Start tracking an FNR">
+    <form class="start-form" (ngSubmit)="onStartTracking()">
+      <label for="fnr-input" class="fnr-label">
+        FNR Number <span class="req">*</span>
+      </label>
+      <div class="fnr-input-wrap">
+        <input
+          id="fnr-input"
+          name="fnrInput"
+          type="text"
+          inputmode="numeric"
+          maxlength="11"
+          placeholder="Enter 11-digit FNR (e.g. 26121801986)"
+          [ngModel]="fnrInput()"
+          (ngModelChange)="fnrInput.set($event)"
+          autocomplete="off"
+        />
+      </div>
+      <button type="submit" class="btn-primary-hzl start-btn" [disabled]="starting()">
+        <mat-icon>play_arrow</mat-icon>
+        {{ starting() ? 'Starting...' : 'Start Tracking' }}
+      </button>
+    </form>
+  </section>
+
+  <!-- Dynamic Feedback Banner -->
+  @if (bannerMessage(); as banner) {
+    <div class="fois-banner" [class]="banner.type" role="status">
+      <mat-icon>
+        {{
+          banner.type === 'error'
+            ? 'error_outline'
+            : banner.type === 'warning'
+              ? 'warning_amber'
+              : banner.type === 'success'
+                ? 'check_circle_outline'
+                : 'info'
+        }}
+      </mat-icon>
+      <span>{{ banner.text }}</span>
+      <button type="button" class="banner-close" (click)="bannerMessage.set(null)" aria-label="Dismiss message">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <!-- KPI Cards Row -->
+  <section class="kpi-grid" aria-label="Key tracking metrics">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-icon-circle blue">
+        <mat-icon>train</mat-icon>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-label">Active Rakes</span>
+        <div class="kpi-value">
+          <strong class="num-primary">{{ summary()?.activeCount ?? 0 }}</strong>
+          <span class="num-muted">/ {{ summary()?.maxActiveFnrs ?? 50 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon-circle green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-label">Completed</span>
+        <div class="kpi-value">
+          <strong>{{ summary()?.completedCount ?? 0 }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-icon-circle purple">
+        <mat-icon>schedule</mat-icon>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-label">Last Sync</span>
+        <div class="kpi-value">
+          <strong>{{ formatTimeOnly(summary()?.lastGlobalSyncAt) }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-cyan">
+      <div class="kpi-icon-circle cyan">
+        <mat-icon>update</mat-icon>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-label">Poll Interval</span>
+        <div class="kpi-value">
+          <strong>{{ summary()?.pollIntervalMinutes ?? 15 }}</strong>
+          <span class="num-unit">min</span>
+        </div>
+      </div>
+      <a
+        routerLink="/rake-tracking/configuration"
+        class="kpi-gear-link"
+        aria-label="Open tracking configuration"
+        matTooltip="Configure poll interval & capacity"
+      >
+        <mat-icon>settings</mat-icon>
+      </a>
+    </div>
+  </section>
+
+  <!-- Capacity Status Banner -->
+  <div
+    class="fois-banner"
+    [class.info]="remainingSlots() > 0"
+    [class.error]="remainingSlots() === 0"
+  >
+    <mat-icon>{{ remainingSlots() > 0 ? 'info' : 'block' }}</mat-icon>
+    @if (remainingSlots() > 0) {
+      <span>
+        <strong>Tracking capacity:</strong> {{ summary()?.activeCount ?? 0 }} of
+        {{ summary()?.maxActiveFnrs ?? 50 }} active FNRs. You can start tracking
+        <strong>{{ remainingSlots() }}</strong> more rake(s).
+      </span>
+    } @else {
+      <span>
+        <strong>Capacity reached:</strong> {{ summary()?.activeCount ?? 0 }} of
+        {{ summary()?.maxActiveFnrs ?? 50 }} active FNRs. Complete or stop an active rake before adding another.
+      </span>
+    }
+  </div>
+
+  <!-- Filter & Action Toolbar -->
+  <section class="toolbar-row">
+    <div class="search-field">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Search by FNR / Origin / Destination"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event); onFilterChange()"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="tracking-status-select">Tracking Status</label>
+      <select
+        id="tracking-status-select"
+        [ngModel]="trackingStatusFilter()"
+        (ngModelChange)="trackingStatusFilter.set($event); onFilterChange()"
+      >
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="completed">Completed</option>
+        <option value="stopped">Stopped</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="fois-status-select">FOIS Status</label>
+      <select
+        id="fois-status-select"
+        [ngModel]="foisStatusFilter()"
+        (ngModelChange)="foisStatusFilter.set($event); onFilterChange()"
+      >
+        <option value="all">All</option>
+        <option value="DEPARTED">Departed</option>
+        <option value="ENROUTE">Enroute</option>
+        <option value="AT STATION">At Station</option>
+        <option value="REACHED AT DESTINATION">Reached at Destination</option>
+      </select>
+    </div>
+
+    <div class="toolbar-actions">
+      <button
+        type="button"
+        class="icon-action-btn"
+        (click)="loadSessions()"
+        aria-label="Refresh tracking list"
+        matTooltip="Refresh"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
+      <button type="button" class="btn-excel" (click)="exportSessions()">
+        <mat-icon>grid_on</mat-icon>
+        Export to Excel
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Table -->
+  <section class="fois-table-wrapper">
+    <table class="fois-table">
+      <thead>
+        <tr>
+          <th>FNR</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Last Reported Location</th>
+          <th>FOIS Status</th>
+          <th>ETA</th>
+          <th>Last Sync</th>
+          <th>Tracking Status</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="9" class="state-cell">Loading tracking sessions...</td>
+          </tr>
+        } @else if (items().length === 0) {
+          <tr>
+            <td colspan="9" class="state-cell">
+              No tracking sessions match the current search or filters.
+            </td>
+          </tr>
+        } @else {
+          @for (row of items(); track row.fnr) {
+            <tr>
+              <td>
+                <a [routerLink]="['/rake-tracking', row.fnr]" class="fnr-link">{{ row.fnr }}</a>
+                @if (row.isSimulated) {
+                  <div class="row-source-sub">SIMULATED</div>
+                }
+              </td>
+              <td>{{ row.origin || '—' }}</td>
+              <td>{{ row.destination || '—' }}</td>
+              <td>
+                <span class="loc-cell">
+                  <mat-icon>location_on</mat-icon>
+                  {{ row.lastReportedLocation || 'Awaiting report' }}
+                </span>
+              </td>
+              <td>
+                <span class="status-chip" [class]="foisChipClass(row.statusText)">
+                  {{ row.statusText || 'PENDING' }}
+                </span>
+              </td>
+              <td class="nowrap-cell">{{ row.eta || '—' }}</td>
+              <td class="nowrap-cell">
+                <div>{{ formatDateTime(row.lastSyncAt) }}</div>
+                @if (row.isStale) {
+                  <span class="status-chip stale-pill">Stale</span>
+                }
+              </td>
+              <td>
+                <span class="status-chip" [class]="trackingPillClass(row.trackingStatus)">
+                  {{ row.trackingStatus | titlecase }}
+                </span>
+              </td>
+              <td class="actions-col">
+                <div class="row-actions">
+                  <a [routerLink]="['/rake-tracking', row.fnr]" class="btn-outline-hzl">
+                    <mat-icon>article</mat-icon>
+                    View Details
+                  </a>
+                  <a [routerLink]="['/rake-tracking', row.fnr, 'map']" class="btn-outline-hzl">
+                    <mat-icon>place</mat-icon>
+                    View on Map
+                  </a>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Pagination Footer -->
+  <div class="pagination-row">
+    <span class="pagination-info">
+      Showing {{ rangeStart() }} to {{ rangeEnd() }} of {{ total() }} records
+    </span>
+    <div class="pagination-controls">
+      <button type="button" (click)="goToPage(1)" [disabled]="page() === 1" aria-label="First page">
+        «
+      </button>
+      <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1" aria-label="Previous page">
+        ‹
+      </button>
+      @for (p of pageNumbers(); track p) {
+        <button type="button" [class.page-active]="p === page()" (click)="goToPage(p)">
+          {{ p }}
+        </button>
+      }
+      <button
+        type="button"
+        (click)="goToPage(page() + 1)"
+        [disabled]="page() === totalPages()"
+        aria-label="Next page"
+      >
+        ›
+      </button>
+      <button
+        type="button"
+        (click)="goToPage(totalPages())"
+        [disabled]="page() === totalPages()"
+        aria-label="Last page"
+      >
+        »
+      </button>
+    </div>
+  </div>
+</div>
